@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>avaco ai — AI Virtual Office</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#09090B;
+    --surface:#1B1B1E;
+    --surface-2:#121214;
+    --border:#27272A;
+    --fg:#FAFAFA;
+    --sec:#A1A1AA;
+    --dim:#52525B;
+    --warn:#3F3F46;
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--fg);
+    font:400 14px/1.5 "Outfit",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased}
+  h1,h2,h3{margin:0;font-weight:600}
+  button{font:inherit;color:inherit;cursor:pointer}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+  header{display:flex;justify-content:space-between;align-items:center;gap:16px;
+    padding:14px 20px;border-bottom:1px solid var(--border);
+    background:linear-gradient(180deg,#1B1B1E,#09090B)}
+  .brand{display:flex;align-items:center;gap:12px}
+  .mark{width:34px;height:34px;flex:none;display:block}
+  .brandtext{display:flex;flex-direction:column}
+  .wordmark{font-size:20px;font-weight:600;letter-spacing:.5px;line-height:1;
+    background:linear-gradient(90deg,#FFFFFF,#D4D4D8,#A1A1AA);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .wordmark .ai{font-weight:300;font-size:14px;letter-spacing:0;
+    -webkit-text-fill-color:var(--sec);color:var(--sec);margin-left:4px}
+  .tagline{font-size:11px;font-weight:300;color:var(--dim);letter-spacing:.4px;margin-top:3px}
+  nav{display:flex;align-items:center;gap:10px}
+  nav button{background:transparent;color:var(--sec);border:1px solid var(--border);
+    padding:7px 14px;border-radius:999px;font-weight:400;transition:background .15s,color .15s,border-color .15s}
+  nav button:hover{border-color:var(--sec)}
+  nav button.active{background:var(--fg);color:#09090B;border-color:var(--fg);font-weight:600}
+  #clock{font-weight:300;color:var(--dim);font-size:12px;min-width:70px;text-align:right}
+  main{padding:20px;max-width:1280px;margin:0 auto 80px}
+  .grid{display:grid;gap:16px}
+  .g-2-1{grid-template-columns:2fr 1fr}
+  .g-1-1{grid-template-columns:1fr 1fr}
+  .mt{margin-top:16px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+  .card h2{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1.2px;
+    color:var(--sec);margin-bottom:12px}
+  canvas{width:100%;height:220px;display:block}
+  .feed{max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+  .muted{color:var(--dim)}
+  .row{display:flex;flex-direction:column;gap:4px;text-align:left;width:100%;
+    border:1px solid var(--border);border-radius:8px;padding:8px 10px;
+    background:var(--surface-2);color:var(--fg);font-size:12px;transition:border-color .15s}
+  .row:hover{border-color:var(--sec)}
+  .row.critical{background:var(--fg);color:#09090B;border-color:var(--fg);font-weight:600}
+  .row.critical .r-meta{color:#3F3F46}
+  .row.high{background:var(--warn);border-color:#52525B}
+  .r-main{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+  .r-meta{color:var(--sec);font-size:11px;font-weight:300}
+  .log{max-height:180px;overflow:auto;font-size:12px;color:var(--sec);
+    display:flex;flex-direction:column;gap:4px}
+  .log div{padding-left:12px;position:relative}
+  .log div::before{content:"›";position:absolute;left:0;color:var(--dim)}
+  .big{font-size:56px;font-weight:600;line-height:1;letter-spacing:-1px}
+  .sub{color:var(--sec);font-size:12px;font-weight:300;margin-top:6px}
+  ul.brief{margin:0;padding-left:18px;display:grid;gap:6px;color:var(--fg);font-size:13px}
+  .chat{max-height:160px;overflow:auto;display:flex;flex-direction:column;gap:6px;
+    font-size:12px;margin-bottom:10px}
+  .chat .q{color:var(--sec);font-weight:300}
+  .chat .a{color:var(--fg)}
+  .copilot{display:flex;gap:8px}
+  .copilot input{flex:1;background:var(--surface-2);border:1px solid var(--border);
+    border-radius:999px;padding:9px 14px;color:var(--fg);font:inherit;font-size:13px}
+  .copilot input::placeholder{color:var(--dim)}
+  .btn{background:var(--fg);color:#09090B;border:1px solid var(--fg);border-radius:999px;
+    padding:9px 18px;font-weight:600;font-size:13px;transition:opacity .15s}
+  .btn:hover{opacity:.88}
+  .btn.ghost{background:transparent;color:var(--fg);border-color:var(--border);font-weight:400}
+  .btn.ghost:hover{border-color:var(--sec);opacity:1}
+  .scenar{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:8px;
+    background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:8px;
+    box-shadow:0 8px 30px rgba(0,0,0,.55);z-index:20}
+  .scenar button{background:transparent;color:var(--fg);border:1px solid var(--border);
+    padding:7px 14px;border-radius:999px;font-size:12px;transition:background .15s}
+  .scenar button:hover{background:var(--warn)}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;place-items:center;
+    padding:20px;z-index:50}
+  .modal.open{display:grid}
+  .modal .card{width:min(440px,100%)}
+  .modal .agent{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--sec);
+    margin-bottom:8px;font-weight:600}
+  .modal p{margin:0 0 8px}
+  .modal .meta{color:var(--dim);font-size:12px;font-weight:300}
+  .modal .actions{display:flex;gap:8px;margin-top:16px}
+  [hidden]{display:none!important}
+  @media (max-width:820px){
+    .g-2-1,.g-1-1{grid-template-columns:1fr}
+    .tagline{display:none}
+    header{flex-wrap:wrap}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 64 64" role="img" aria-label="avaco">
+      <defs>
+        <linearGradient id="chrome" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#FAFAFA"/>
+          <stop offset="0.5" stop-color="#A1A1AA"/>
+          <stop offset="1" stop-color="#52525B"/>
+        </linearGradient>
+      </defs>
+      <path d="M12 44 C12 24 26 10 46 10 C54 10 60 16 56 24 C50 36 36 44 22 50 C16 52 12 50 12 44 Z" fill="url(#chrome)"/>
+      <circle cx="46" cy="44" r="12" fill="#FAFAFA"/>
+    </svg>
+    <div class="brandtext">
+      <div class="wordmark">avaco<span class="ai">ai</span></div>
+      <div class="tagline">smarter work, stronger business</div>
+    </div>
+  </div>
+  <nav aria-label="Tampilan">
+    <button id="tab-op" class="active" role="tab" aria-selected="true">Operational Floor</button>
+    <button id="tab-ex" role="tab" aria-selected="false">Executive Suite</button>
+    <span id="clock" aria-label="Jam"></span>
+  </nav>
+</header>
+
+<main>
+  <section id="op" role="tabpanel" aria-label="Operational Floor">
+    <div class="grid g-2-1">
+      <div class="card">
+        <h2>Live Telemetry — daya (kW) / suhu (°C)</h2>
+        <canvas id="chart"></canvas>
+      </div>
+      <div class="card">
+        <h2>Anomaly Feed</h2>
+        <div class="feed" id="feed"><span class="muted">menunggu…</span></div>
+      </div>
+    </div>
+    <div class="card mt">
+      <h2>Agent Activity Log</h2>
+      <div class="log" id="log"></div>
+    </div>
+  </section>
+
+  <section id="ex" role="tabpanel" aria-label="Executive Suite" hidden>
+    <div class="grid g-1-1">
+      <div class="card">
+        <h2>Building Health Score</h2>
+        <div class="big" id="health">--</div>
+        <div class="sub" id="period"></div>
+        <div class="sub"><span id="open">0</span> anomali menunggu keputusan</div>
+      </div>
+      <div class="card">
+        <h2>Cost Saved (est.)</h2>
+        <div class="big" id="saved">--</div>
+        <div class="sub">IDR dari rekomendasi yang disetujui</div>
+      </div>
+    </div>
+    <div class="grid g-1-1 mt">
+      <div class="card">
+        <h2>Executive Brief</h2>
+        <ul class="brief" id="brief"><li class="muted">menunggu…</li></ul>
+      </div>
+      <div class="card">
+        <h2>Copilot (C-level query)</h2>
+        <div class="chat" id="chat"></div>
+        <div class="copilot">
+          <input id="copilot-q" type="text" placeholder="Tanya: &quot;Bagaimana kondisi pagi ini?&quot;" aria-label="Pertanyaan untuk copilot">
+          <button class="btn" id="copilot-btn">Tanya</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="scenar" role="group" aria-label="Inject skenario">
+  <button data-s="energy_spike">Energy Spike</button>
+  <button data-s="sla_breach">SLA Breach</button>
+  <button data-s="safety_deviation">Safety Hazard</button>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+  <div class="card">
+    <h2 id="mtitle">Konfirmasi Aksi</h2>
+    <div class="agent" id="m-agent"></div>
+    <p id="maction"></p>
+    <p class="meta" id="mmeta"></p>
+    <div class="actions">
+      <button class="btn" id="mok">Eksekusi</button>
+      <button class="btn ghost" id="mcancel">Batal</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const state = { tab: "op", logs: [], seen: new Set(), pending: null };
+
+function setTab(t){
+  state.tab = t;
+  $("#op").hidden = t !== "op";
+  $("#ex").hidden = t !== "ex";
+  $("#tab-op").classList.toggle("active", t === "op");
+  $("#tab-ex").classList.toggle("active", t === "ex");
+  $("#tab-op").setAttribute("aria-selected", t === "op");
+  $("#tab-ex").setAttribute("aria-selected", t === "ex");
+}
+$("#tab-op").onclick = () => setTab("op");
+$("#tab-ex").onclick = () => setTab("ex");
+
+const cvs = $("#chart"), ctx = cvs.getContext("2d");
+function draw(data){
+  const w = cvs.width = cvs.clientWidth, h = cvs.height = 220;
+  ctx.clearRect(0, 0, w, h);
+  if(!data.length) return;
+  const plot = (key, min, max, col) => {
+    ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.beginPath();
+    data.forEach((p, i) => {
+      const x = i / (data.length - 1 || 1) * w;
+      const y = h - (p[key] - min) / (max - min) * h;
+      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    });
+    ctx.stroke();
+  };
+  ctx.strokeStyle = "#27272A"; ctx.lineWidth = 1;
+  for(let g = 0; g <= 4; g++){
+    const y = g / 4 * h;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+  }
+  plot("power_kw", 60, 180, "#FAFAFA");
+  plot("temp_c", 18, 36, "#A1A1AA");
+  ctx.fillStyle = "#52525B"; ctx.font = "11px Outfit, sans-serif";
+  ctx.fillText("daya kW (putih) · suhu °C (silver)", 8, 14);
+}
+
+function log(m){
+  state.logs.unshift(new Date().toLocaleTimeString("id-ID") + "  " + m);
+  state.logs = state.logs.slice(0, 20);
+  $("#log").innerHTML = state.logs.map(l => `<div>${esc(l)}</div>`).join("");
+}
+
+function logNew(an){
+  for(const a of an){
+    if(!state.seen.has(a.event_id)){
+      state.seen.add(a.event_id);
+      log(`${a.agent}: ${a.type.replace("_", " ")} terdeteksi @ ${a.location.zone} → ${a.action}`);
+    }
+  }
+}
+
+function renderFeed(an){
+  const el = $("#feed");
+  if(!an.length){ el.innerHTML = '<span class="muted">menunggu…</span>'; return; }
+  el.innerHTML = an.map(a => {
+    const cls = a.severity === "critical" ? "critical" : a.severity === "high" ? "high" : "";
+    const status = a.status === "pending" ? "menunggu" : a.status === "approved" ? "disetujui" : "ditolak";
+    return `<button class="row ${cls}" data-id="${esc(a.event_id)}">
+      <span class="r-main"><strong>${esc(a.agent)}</strong> · ${esc(a.type.replace("_", " "))} @ ${esc(a.location.zone)}</span>
+      <span class="r-meta">${esc(a.severity)} · conf ${a.confidence} · ${status}</span>
+    </button>`;
+  }).join("");
+  el.querySelectorAll(".row").forEach(btn => {
+    btn.onclick = () => openHitl(an.find(a => a.event_id === btn.dataset.id));
+  });
+}
+
+function openHitl(a){
+  if(!a) return;
+  state.pending = a;
+  $("#m-agent").textContent = a.agent;
+  $("#maction").textContent = a.action;
+  const save = a.est_saving_idr ? ` · est. hemat Rp ${a.est_saving_idr.toLocaleString("id-ID")}` : "";
+  $("#mmeta").textContent = `${a.type.replace("_", " ")} @ ${a.location.zone} · ${a.severity} · confidence ${a.confidence}${save}`;
+  $("#modal").classList.add("open");
+  $("#mok").focus();
+}
+
+async function decide(decision){
+  if(!state.pending) return;
+  const id = state.pending.event_id;
+  await fetch(`/api/action/${encodeURIComponent(id)}/${decision}`, {method: "POST"});
+  log(`HITL: aksi ${decision === "approved" ? "disetujui" : "ditolak"} (${state.pending.agent})`);
+  $("#modal").classList.remove("open");
+  state.pending = null;
+  tick();
+}
+$("#mok").onclick = () => decide("approved");
+$("#mcancel").onclick = () => decide("rejected");
+
+document.querySelectorAll(".scenar button").forEach(b => b.onclick = async () => {
+  const s = b.dataset.s;
+  await fetch("/api/scenario/" + s, {method: "POST"});
+  log(`scenario: inject ${s.replace("_", " ")}`);
+});
+
+async function ask(){
+  const q = $("#copilot-q").value.trim();
+  if(!q) return;
+  const box = $("#chat");
+  box.insertAdjacentHTML("beforeend", `<div class="q">Anda: ${esc(q)}</div>`);
+  $("#copilot-q").value = "";
+  try{
+    const r = await fetch("/api/copilot", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({q}),
+    }).then(r => r.json());
+    box.insertAdjacentHTML("beforeend", `<div class="a">avaco ai: ${esc(r.answer)}</div>`);
+    box.scrollTop = box.scrollHeight;
+  }catch(e){ log("copilot error: " + e.message); }
+}
+$("#copilot-btn").onclick = ask;
+$("#copilot-q").addEventListener("keydown", e => { if(e.key === "Enter") ask(); });
+
+async function tick(){
+  try{
+    const [tel, an, br] = await Promise.all([
+      fetch("/api/telemetry").then(r => r.json()),
+      fetch("/api/anomalies").then(r => r.json()),
+      fetch("/api/brief").then(r => r.json()),
+    ]);
+    draw(tel);
+    renderFeed(an);
+    logNew(an);
+    $("#health").textContent = br.building_health_score;
+    $("#period").textContent = br.period;
+    $("#saved").textContent = "Rp " + br.projected_savings_idr.toLocaleString("id-ID");
+    $("#open").textContent = br.open_anomalies;
+    $("#brief").innerHTML = (br.top_issues.length ? br.top_issues : ["Tidak ada isu kritis"])
+      .map(t => `<li>${esc(t)}</li>`).join("");
+  }catch(e){ log("fetch error: " + e.message); }
+  $("#clock").textContent = new Date().toLocaleTimeString("id-ID");
+}
+
+setInterval(tick, 1500);
+tick();
+</script>
+</body>
+</html>
